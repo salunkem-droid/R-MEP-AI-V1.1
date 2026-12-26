@@ -1,0 +1,10 @@
+[
+  {
+    "issue_id": "CLASH-001",
+    "severity": "CRITICAL",
+    "discipline": "MEP_COORD",
+    "rule_code": "RCP-2D-OVERLAP",
+    "message": "2D overlap (37500 mm\u00b2) between SPK-01 (SPRINKLER_PENDENT) and LT-01 (LIGHT_SPOT).",
+    "resolved": false
+  }
+]

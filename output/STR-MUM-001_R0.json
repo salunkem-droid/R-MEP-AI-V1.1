@@ -1,0 +1,332 @@
+{
+  "schema_version": "1.1.0",
+  "metadata": {
+    "store_id": "STR-MUM-001",
+    "brand_name": "Demo Apparel",
+    "mall_name": "Sample Mall",
+    "city": "Mumbai",
+    "unit_number": "GF-14",
+    "total_area_sqft": 1184.0,
+    "area_tier": "600-1500",
+    "revision": "R0",
+    "stage": "PRELIMINARY",
+    "brand_template_version": "v1.0",
+    "codes": {
+      "building_code": "NBC 2016",
+      "hvac_standards": [
+        "ASHRAE 62.1",
+        "ASHRAE 90.1",
+        "SMACNA"
+      ],
+      "electrical_standards": [
+        "IS 732",
+        "IS 3961",
+        "IS 3043",
+        "CEA 2010"
+      ],
+      "fire_alarm_standards": [
+        "NFPA 72",
+        "IS 2189"
+      ],
+      "sprinkler_standards": [
+        "NFPA 13",
+        "IS 15105"
+      ],
+      "mall_override_applied": false,
+      "mall_guideline_ref": null
+    },
+    "zones": [
+      {
+        "zone_id": "Z-01",
+        "name": "Sales Floor",
+        "space_type": "SALES_FLOOR",
+        "area_sqft": 950.0,
+        "ceiling_height_mm": 3600.0,
+        "occupancy_count": 35,
+        "polygon_vertices": []
+      }
+    ],
+    "created_at_utc": "2026-12-26T03:45:16.194612Z",
+    "approved_by_engineer": null
+  },
+  "hvac": {
+    "heat_load_verified": false,
+    "ambient_db_f": null,
+    "indoor_db_f": 73.4,
+    "indoor_rh_percent": 55.0,
+    "total_sensible_btuhr": 77184.0,
+    "total_latent_btuhr": 19296.0,
+    "total_cooling_tr": 8.04,
+    "total_supply_cfm": 3216.0,
+    "total_fresh_air_cfm": 376.5,
+    "equipment": [
+      {
+        "tag": "AHU-01",
+        "equipment_type": "AHU",
+        "capacity_tr": 8.04,
+        "airflow_cfm": 3216.0,
+        "fresh_air_cfm": 376.5,
+        "power_kw": 1.45,
+        "fire_shutdown_required": true,
+        "location": null
+      }
+    ],
+    "fire_dampers": [],
+    "ducts": []
+  },
+  "electrical": {
+    "demand_data_verified": false,
+    "supply_voltage_v": 415,
+    "frequency_hz": 50,
+    "earthing_system": "TN-S",
+    "boards": [
+      {
+        "db_id": "MDB-01",
+        "db_type": "MDB",
+        "incoming_supply_kva": 4.44,
+        "total_connected_kw": 4.0,
+        "total_demand_kw": 4.0,
+        "phase_imbalance_percent": 240.0,
+        "location": null,
+        "circuits": [
+          {
+            "circuit_id": "C-R1",
+            "db_id": "MDB-01",
+            "description": "Sales Floor Track Lights",
+            "phase": "R",
+            "connected_load_kw": 3.2,
+            "demand_factor": 1.0,
+            "breaker_rating_a": 20,
+            "cable_size_sqmm": 4.0,
+            "voltage_drop_percent": 1.8,
+            "classification": "NORMAL_KILL_SWITCH_CONTROLLED"
+          },
+          {
+            "circuit_id": "C-EM1",
+            "db_id": "MDB-01",
+            "description": "FACP & Emergency Exit Lights",
+            "phase": "Y",
+            "connected_load_kw": 0.8,
+            "demand_factor": 1.0,
+            "breaker_rating_a": 6,
+            "cable_size_sqmm": 1.5,
+            "voltage_drop_percent": 0.9,
+            "classification": "PROTECTED_LIFE_SAFETY"
+          }
+        ]
+      }
+    ],
+    "kill_switch": {
+      "switch_id": "KS-MAIN-01",
+      "operation_mode": "MANUAL_ONLY",
+      "facp_auto_trip_enabled": false,
+      "boundary_description": "Entire designated tenant normal electrical installation",
+      "reset_procedure_approved": false,
+      "location": null,
+      "protected_circuit_ids": [
+        "C-EM1"
+      ]
+    }
+  },
+  "fire_alarm": {
+    "facp_panel_id": "FACP-T01",
+    "facp_manufacturer": null,
+    "facp_model": null,
+    "facp_compatibility_verified": false,
+    "mall_interface_approved": false,
+    "mall_interface_method": null,
+    "cause_and_effect_approved": false,
+    "battery_standby_hours": 24.0,
+    "battery_alarm_minutes": 30.0,
+    "calculated_battery_ah": 4.54,
+    "installed_battery_ah": 7.0,
+    "max_devices_per_loop": 125,
+    "devices": [
+      {
+        "device_id": "SD-01",
+        "loop_number": 1,
+        "loop_address": 1,
+        "device_type": "PHOTO_SMOKE",
+        "manufacturer": "Honeywell",
+        "model_number": "DEMO-SD",
+        "ul_fm_listed": true,
+        "current_standby_ma": 0.3,
+        "current_alarm_ma": 2.5,
+        "location": {
+          "x_mm": 3000.0,
+          "y_mm": 3000.0,
+          "z_mm": 3600.0
+        }
+      }
+    ]
+  },
+  "sprinkler": {
+    "hazard_class": "OH1",
+    "mall_tapping_pressure_bar": null,
+    "mall_tapping_flow_lpm": null,
+    "required_pressure_bar": 0.84,
+    "required_flow_lpm": 73.2,
+    "flow_switch_monitored_to_facp": true,
+    "tamper_switch_monitored_to_facp": true,
+    "tapping_location": null,
+    "heads": [
+      {
+        "head_id": "SPK-01",
+        "head_type": "PENDENT",
+        "k_factor_metric": 80.0,
+        "temperature_rating_c": 68,
+        "coverage_area_sqm": 12.0,
+        "location": {
+          "x_mm": 5000.0,
+          "y_mm": 5000.0,
+          "z_mm": 3600.0
+        }
+      }
+    ],
+    "pipes": []
+  },
+  "cad_placements": [
+    {
+      "entity_ref_id": "DIFF-01",
+      "discipline": "HVAC",
+      "layer_name": "M-HVAC-DIFF",
+      "block_name": "DIFFUSER_600",
+      "insert_point": {
+        "x_mm": 2500.0,
+        "y_mm": 5500.0,
+        "z_mm": 3600.0
+      },
+      "rotation_deg": 0.0,
+      "scale_x": 1.0,
+      "scale_y": 1.0,
+      "attributes": {
+        "TAG": "SD-600x600"
+      },
+      "bounding_box": null
+    },
+    {
+      "entity_ref_id": "SD-01",
+      "discipline": "FIRE_ALARM",
+      "layer_name": "F-FA-DEV",
+      "block_name": "SMOKE_DETECTOR",
+      "insert_point": {
+        "x_mm": 3000.0,
+        "y_mm": 3000.0,
+        "z_mm": 3600.0
+      },
+      "rotation_deg": 0.0,
+      "scale_x": 1.0,
+      "scale_y": 1.0,
+      "attributes": {
+        "TAG": "L1-A01"
+      },
+      "bounding_box": null
+    },
+    {
+      "entity_ref_id": "SPK-01",
+      "discipline": "SPRINKLER",
+      "layer_name": "F-SPK-HEAD",
+      "block_name": "SPRINKLER_PENDENT",
+      "insert_point": {
+        "x_mm": 5000.0,
+        "y_mm": 5000.0,
+        "z_mm": 3600.0
+      },
+      "rotation_deg": 0.0,
+      "scale_x": 1.0,
+      "scale_y": 1.0,
+      "attributes": {
+        "TAG": "SPK-01"
+      },
+      "bounding_box": null
+    },
+    {
+      "entity_ref_id": "LT-01",
+      "discipline": "ELECTRICAL",
+      "layer_name": "E-LITE",
+      "block_name": "LIGHT_SPOT",
+      "insert_point": {
+        "x_mm": 5100.0,
+        "y_mm": 5000.0,
+        "z_mm": 3600.0
+      },
+      "rotation_deg": 0.0,
+      "scale_x": 1.0,
+      "scale_y": 1.0,
+      "attributes": {
+        "TAG": "LT-01"
+      },
+      "bounding_box": null
+    },
+    {
+      "entity_ref_id": "MDB-01",
+      "discipline": "ELECTRICAL",
+      "layer_name": "E-DB-PANEL",
+      "block_name": "DB_PANEL",
+      "insert_point": {
+        "x_mm": 9400.0,
+        "y_mm": 1000.0,
+        "z_mm": 1800.0
+      },
+      "rotation_deg": 0.0,
+      "scale_x": 1.0,
+      "scale_y": 1.0,
+      "attributes": {
+        "TAG": "MDB-01"
+      },
+      "bounding_box": null
+    },
+    {
+      "entity_ref_id": "KS-01",
+      "discipline": "ELECTRICAL",
+      "layer_name": "E-DB-PANEL",
+      "block_name": "KILL_SWITCH",
+      "insert_point": {
+        "x_mm": 9400.0,
+        "y_mm": 1800.0,
+        "z_mm": 1500.0
+      },
+      "rotation_deg": 0.0,
+      "scale_x": 1.0,
+      "scale_y": 1.0,
+      "attributes": {
+        "TAG": "KS-MAIN"
+      },
+      "bounding_box": null
+    }
+  ],
+  "qa_issues": [
+    {
+      "issue_id": "FA-MOD-FLOW",
+      "severity": "CRITICAL",
+      "discipline": "FIRE_ALARM",
+      "rule_code": "FA-FLOW-MON",
+      "message": "Missing separate Monitor Module for Sprinkler Flow Switch.",
+      "resolved": false
+    },
+    {
+      "issue_id": "FA-MOD-TAMPER",
+      "severity": "CRITICAL",
+      "discipline": "FIRE_ALARM",
+      "rule_code": "FA-TAMPER-MON",
+      "message": "Missing separate Monitor Module for Sprinkler Tamper Switch.",
+      "resolved": false
+    },
+    {
+      "issue_id": "SPK-MISSING-SUPPLY",
+      "severity": "CRITICAL",
+      "discipline": "SPRINKLER",
+      "rule_code": "SPK-NO-TAPPING",
+      "message": "Verified mall sprinkler tapping pressure/flow is missing. GFC blocked.",
+      "resolved": false
+    },
+    {
+      "issue_id": "CLASH-001",
+      "severity": "CRITICAL",
+      "discipline": "MEP_COORD",
+      "rule_code": "RCP-2D-OVERLAP",
+      "message": "2D overlap (37500 mm²) between SPK-01 (SPRINKLER_PENDENT) and LT-01 (LIGHT_SPOT).",
+      "resolved": false
+    }
+  ]
+}
