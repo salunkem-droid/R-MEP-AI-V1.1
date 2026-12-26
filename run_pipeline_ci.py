@@ -1,12 +1,13 @@
 """
-R-MEP AI V1.1 — Standalone All-in-One CI Runner & Google Drive Uploader
+R-MEP AI V1.1 — Standalone All-in-One CI Runner (Gmail + Optional Google Drive)
 Zero internal folder imports required. Runs cleanly from a single file:
 1. Pydantic v2 Master Data Schema (StoreMEPModel) with GFC life-safety gates
 2. Starter Brand Master DXF template & sample store generator
 3. Pure Python engines: HVAC, Electrical/Kill Switch, Fire Alarm (FACP), Sprinkler Hydraulics
 4. ezdxf template injector + shapely 2D clash detection (AutoCAD LT 2027 ready)
 5. OpenPyXL 6-sheet Excel BOQ/Schedule exporter
-6. Optional Google Drive upload via Service Account secrets
+6. Gmail SMTP email delivery with all attachments (requires GMAIL_USER & GMAIL_APP_PASSWORD)
+7. Optional non-blocking Google Drive upload via Service Account secrets
 """
 
 from __future__ import annotations
@@ -14,10 +15,12 @@ from __future__ import annotations
 import json
 import math
 import os
+import smtplib
 from datetime import datetime, timezone
+from email.message import EmailMessage
 from enum import Enum
 from pathlib import Path
-from typing import Any, Dict, List, Literal, Optional, Tuple
+from typing import Dict, List, Literal, Optional, Tuple
 
 import ezdxf
 from ezdxf.document import Drawing
@@ -611,7 +614,7 @@ def generate_dxf(model: StoreMEPModel, template_path: Path, out_dxf: Path, out_q
 
 
 # ===========================================================================
-# 5. OPENPYXL EXCEL EXPORTER & GOOGLE DRIVE UPLOADER
+# 5. OPENPYXL EXCEL EXPORTER, GMAIL SENDER & GOOGLE DRIVE UPLOADER
 # ===========================================================================
 
 def export_excel(model: StoreMEPModel, out_xlsx: Path) -> None:
@@ -659,6 +662,37 @@ def export_excel(model: StoreMEPModel, out_xlsx: Path) -> None:
     wb.save(str(out_xlsx))
 
 
+def send_email_with_attachments(
+    file_paths: List[Path],
+    subject: str,
+    body: str,
+    sender: str,
+    app_password: str,
+    recipient: str,
+) -> None:
+    """Sends generated R-MEP deliverables via Gmail SMTP (SSL port 465)."""
+    msg = EmailMessage()
+    msg["From"] = sender
+    msg["To"] = recipient
+    msg["Subject"] = subject
+    msg.set_content(body)
+
+    for fp in file_paths:
+        if not fp.exists():
+            continue
+        msg.add_attachment(
+            fp.read_bytes(),
+            maintype="application",
+            subtype="octet-stream",
+            filename=fp.name,
+        )
+
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as smtp:
+        smtp.login(sender, app_password)
+        smtp.send_message(msg)
+    print(f"Email sent successfully to {recipient} with {len(file_paths)} attachments.")
+
+
 def upload_to_gdrive(file_paths: List[Path], folder_id: str, sa_json_str: str) -> None:
     creds = service_account.Credentials.from_service_account_info(
         json.loads(sa_json_str), scopes=["https://www.googleapis.com/auth/drive.file"]
@@ -704,10 +738,43 @@ def main() -> None:
     for f in outputs:
         print(f" - {f}")
 
+    # 1. Send deliverables via Gmail (non-blocking)
+    gmail_user = os.getenv("GMAIL_USER", "").strip()
+    gmail_pass = os.getenv("GMAIL_APP_PASSWORD", "").strip()
+    gmail_to = os.getenv("GMAIL_TO", "").strip() or gmail_user
+    if gmail_user and gmail_pass:
+        try:
+            open_crit = sum(1 for q in model.qa_issues if q.severity == "CRITICAL" and not q.resolved)
+            summary_body = (
+                f"R-MEP AI V1.1 pipeline finished for {sid} ({rev}).\n\n"
+                f"- HVAC Cooling Load: {model.hvac.total_cooling_tr} TR\n"
+                f"- Protected Circuits: {', '.join(model.electrical.kill_switch.protected_circuit_ids) or 'None'}\n"
+                f"- FACP Battery Required: {model.fire_alarm.calculated_battery_ah} Ah\n"
+                f"- Sprinkler Req Pressure: {model.sprinkler.required_pressure_bar} bar\n"
+                f"- Open Critical QA Issues: {open_crit}\n\n"
+                f"All DXF, Excel, and JSON deliverables are attached."
+            )
+            send_email_with_attachments(
+                file_paths=outputs,
+                subject=f"R-MEP AI V1.1 Outputs — {sid} ({rev})",
+                body=summary_body,
+                sender=gmail_user,
+                app_password=gmail_pass,
+                recipient=gmail_to,
+            )
+        except Exception as exc:
+            print(f"Warning: Gmail send failed: {exc}")
+    else:
+        print("Skipping Gmail send (GMAIL_USER / GMAIL_APP_PASSWORD not set).")
+
+    # 2. Optional Google Drive upload (non-blocking)
     folder_id = os.getenv("GDRIVE_FOLDER_ID", "").strip()
     sa_json = os.getenv("GDRIVE_SERVICE_ACCOUNT_JSON", "").strip()
     if folder_id and sa_json:
-        upload_to_gdrive(outputs, folder_id, sa_json)
+        try:
+            upload_to_gdrive(outputs, folder_id, sa_json)
+        except Exception as exc:
+            print(f"Warning: Google Drive upload skipped: {exc}")
     else:
         print("Skipping Google Drive upload (secrets not set).")
 
