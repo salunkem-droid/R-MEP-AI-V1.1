@@ -20,6 +20,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Show repo structure (debug)
+        run: |
+          echo "=== ROOT ==="
+          ls -la
+          echo "=== ALL PYTHON FILES ==="
+          find . -maxdepth 4 -name "*.py"
+
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
@@ -33,9 +40,7 @@ jobs:
           PYTHONPATH: .
           GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
           GDRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GDRIVE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          ls -la
-          python run_pipeline_ci.py
+        run: python run_pipeline_ci.py
 
       - name: Upload Outputs as GitHub Artifact
         uses: actions/upload-artifact@v4
