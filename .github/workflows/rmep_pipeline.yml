@@ -6,7 +6,6 @@ on:
     branches: [ main ]
     paths:
       - "data/*.json"
-      - "backend/**"
       - "run_pipeline_ci.py"
 
 permissions:
@@ -20,13 +19,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Show repo structure (debug)
-        run: |
-          echo "=== ROOT ==="
-          ls -la
-          echo "=== ALL PYTHON FILES ==="
-          find . -maxdepth 4 -name "*.py"
-
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
@@ -35,9 +27,12 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run R-MEP Pipeline & Upload to Google Drive
+      - name: Run R-MEP Pipeline & Email Outputs
         env:
           PYTHONPATH: .
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          GMAIL_TO: ${{ secrets.GMAIL_TO }}
           GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
           GDRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GDRIVE_SERVICE_ACCOUNT_JSON }}
         run: python run_pipeline_ci.py
