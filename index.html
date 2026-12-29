@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>R-MEP AI V1.1 — DWG/DXF to GitHub Automator</title>
+  <style>
+    :root {
+      --bg: #FAF7F2; --surface: #FFFFFF; --peach: #FFD6BA;
+      --sage: #D8E2DC; --terracotta: #E29578; --terracotta-d: #c97b5f;
+      --ink: #2C2A29; --muted: #6C6662; --border: #E6DFD7;
+      --crit-bg: #FCE4D6; --crit-ink: #9C2F1E; --ok-ink: #254E3B;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--ink); padding: 18px; line-height: 1.45;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    header { border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 18px; }
+    header h1 { font-size: 1.35rem; font-weight: 700; }
+    header p { font-size: 0.86rem; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .card h2 { font-size: 0.96rem; margin-bottom: 10px; }
+    label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin: 8px 0 3px; }
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 0.84rem; background: #FCFAF7; color: var(--ink);
+    }
+    textarea { height: 290px; font-family: monospace; font-size: 0.76rem; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .dropzone {
+      border: 2px dashed var(--terracotta); background: #FFF8F4; border-radius: 10px;
+      padding: 18px; text-align: center; cursor: pointer; margin-bottom: 10px;
+    }
+    .dropzone small { color: var(--muted); display: block; margin-top: 4px; }
+    button {
+      border: none; border-radius: 8px; padding: 10px 14px; font-size: 0.85rem;
+      font-weight: 600; cursor: pointer; margin-top: 10px; margin-right: 6px;
+    }
+    .btn-p { background: var(--terracotta); color: #fff; }
+    .btn-p:hover { background: var(--terracotta-d); }
+    .btn-s { background: var(--sage); color: var(--ok-ink); }
+    .btn-g { background: var(--peach); color: #5C2F1C; }
+    .status {
+      margin-top: 10px; padding: 9px 11px; border-radius: 8px;
+      font-size: 0.82rem; display: none; white-space: pre-wrap;
+    }
+    .status.ok { display: block; background: var(--sage); color: var(--ok-ink); }
+    .status.err { display: block; background: var(--crit-bg); color: var(--crit-ink); }
+    svg { width: 100%; height: 240px; background: #1E2022; border-radius: 8px; display: block; }
+    .note { font-size: 0.76rem; color: var(--muted); margin-top: 6px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>R-MEP AI V1.1 — DWG/DXF to GitHub Automator</h1>
+    <p>Upload DXF (exported from AutoCAD LT 2027) → Auto-generate StoreMEPModel JSON → Push to GitHub Actions → Receive DXF, Excel &amp; QA via Gmail</p>
+  </header>
+
+  <div class="grid">
+    <div>
+      <!-- Step 1: Upload CAD -->
+      <section class="card">
+        <h2>1. Upload Architectural File (.dxf recommended / .dwg)</h2>
+        <div class="dropzone" onclick="document.getElementById('cadFile').click()">
+          <strong>Tap to select .dxf or .dwg file</strong>
+          <small>In AutoCAD LT 2027: Save As → AutoCAD 2018 DXF (*.dxf) for automatic geometry &amp; area parsing</small>
+          <input id="cadFile" type="file" accept=".dxf,.dwg" style="display:none" />
+        </div>
+        <div id="cadStatus" class="status"></div>
+
+        <div class="row2">
+          <div>
+            <label>Store ID</label>
+            <input id="storeId" type="text" value="STR-MUM-002" />
+          </div>
+          <div>
+            <label>Revision</label>
+            <input id="revision" type="text" value="R0" />
+          </div>
+        </div>
+        <div class="row2">
+          <div>
+            <label>Brand Name</label>
+            <input id="brandName" type="text" value="Demo Apparel" />
+          </div>
+          <div>
+            <label>Mall Name / City</label>
+            <input id="mallName" type="text" value="Sample Mall, Mumbai" />
+          </div>
+        </div>
+        <div class="row2">
+          <div>
+            <label>Total Area (sq.ft.)</label>
+            <input id="areaSqft" type="number" value="1200" min="50" />
+          </div>
+          <div>
+            <label>Ceiling Height (mm)</label>
+            <input id="ceilMm" type="number" value="3600" min="2200" />
+          </div>
+        </div>
+        <div class="row2">
+          <div>
+            <label>Stage</label>
+            <select id="stage">
+              <option value="PRELIMINARY">PRELIMINARY</option>
+              <option value="MALL_SUBMISSION">MALL_SUBMISSION</option>
+              <option value="GFC">GFC</option>
+            </select>
+          </div>
+          <div>
+            <label>Estimated Occupancy</label>
+            <input id="occupancy" type="number" value="35" min="1" />
+          </div>
+        </div>
+
+        <button class="btn-s" id="genJsonBtn">Generate StoreMEPModel JSON</button>
+      </section>
+
+      <!-- Step 2: GitHub Automation -->
+      <section class="card">
+        <h2>2. Auto-Run GitHub Pipeline (No Manual Upload)</h2>
+        <div class="row2">
+          <div>
+            <label>GitHub Repo (owner/name)</label>
+            <input id="ghRepo" type="text" value="salunkem-droid/R-MEP-AI-V1.1" />
+          </div>
+          <div>
+            <label>Target File Path</label>
+            <input id="ghPath" type="text" value="data/store_001.json" />
+          </div>
+        </div>
+        <label>GitHub Personal Access Token (PAT with <code>repo</code> scope)</label>
+        <input id="ghToken" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" />
+        <p class="note">Stored only in your browser memory—never sent anywhere except api.github.com.</p>
+
+        <button class="btn-p" id="pushBtn">Push JSON &amp; Trigger Pipeline</button>
+        <button class="btn-g" id="dlJsonBtn">Download JSON</button>
+        <div id="ghStatus" class="status"></div>
+      </section>
+    </div>
+
+    <div>
+      <!-- Live 2D SVG Preview -->
+      <section class="card">
+        <h2>3. Live 2D Floor-Plan Preview</h2>
+        <svg id="svg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid meet">
+          <text x="400" y="225" text-anchor="middle" fill="#8C9298" font-size="13">
+            Upload a .dxf file or click "Generate StoreMEPModel JSON"
+          </text>
+        </svg>
+      </section>
+
+      <!-- Generated JSON -->
+      <section class="card">
+        <h2>4. Generated StoreMEPModel JSON (Editable)</h2>
+        <textarea id="jsonOut" placeholder="Generated JSON will appear here..."></textarea>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+  let parsedBlocks = [];
+
+  function setSt(id, msg, type) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.className = "status " + type;
+  }
+
+  // Lightweight browser DXF parser (extracts INSERT block coords & A-WALL extents)
+  function parseDXFText(text) {
+    const lines = text.replace(/\r/g, "").split("\n");
+    const blocks = [];
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+
+    for (let i = 0; i < lines.length - 1; i += 2) {
+      const code = lines[i].trim();
+      const val = lines[i + 1].trim();
+      if (code === "0" && val === "INSERT") {
+        let blockName = "", layer = "0", x = 0, y = 0;
+        for (let j = i + 2; j < Math.min(i + 40, lines.length - 1); j += 2) {
+          const c = lines[j].trim(), v = lines[j + 1].trim();
+          if (c === "0") break;
+          if (c === "2") blockName = v;
+          if (c === "8") layer = v;
+          if (c === "10") x = parseFloat(v) || 0;
+          if (c === "20") y = parseFloat(v) || 0;
+        }
+        if (blockName) blocks.push({ blockName, layer, x: Math.round(x), y: Math.round(y) });
+      }
+      if (code === "10") {
+        const vx = parseFloat(val);
+        if (!isNaN(vx)) { minX = Math.min(minX, vx); maxX = Math.max(maxX, vx); }
+      }
+      if (code === "20") {
+        const vy = parseFloat(val);
+        if (!isNaN(vy)) { minY = Math.min(minY, vy); maxY = Math.max(maxY, vy); }
+      }
+    }
+
+    let areaSqft = null;
+    if (isFinite(minX) && isFinite(maxX) && isFinite(minY) && isFinite(maxY)) {
+      const wM = (maxX - minX) / 1000;
+      const hM = (maxY - minY) / 1000;
+      if (wM > 1 && hM > 1 && wM < 200 && hM < 200) {
+        areaSqft = Math.round(wM * hM * 10.7639);
+      }
+    }
+    return { blocks, areaSqft, bounds: { minX, maxX, minY, maxY } };
+  }
+
+  function guessDiscipline(layer, name) {
+    const s = (layer + " " + name).toUpperCase();
+    if (/HVAC|DIFF|AHU|FCU|AC|DUCT/.test(s)) return "HVAC";
+    if (/SPK|SPRINK/.test(s)) return "SPRINKLER";
+    if (/FA|FIRE|SMOKE|FACP|MCP|HOOTER/.test(s)) return "FIRE_ALARM";
+    return "ELECTRICAL";
+  }
+
+  function buildStoreJSON() {
+    const storeId = document.getElementById("storeId").value.trim() || "STR-MUM-002";
+    const revision = document.getElementById("revision").value.trim() || "R0";
+    const brandName = document.getElementById("brandName").value.trim() || "Demo Apparel";
+    const mallFull = document.getElementById("mallName").value.trim() || "Sample Mall, Mumbai";
+    const [mallName, city] = mallFull.split(",").map(s => s.trim());
+    const areaSqft = Number(document.getElementById("areaSqft").value) || 1200;
+    const ceilMm = Number(document.getElementById("ceilMm").value) || 3600;
+    const occupancy = Number(document.getElementById("occupancy").value) || 35;
+    const stage = document.getElementById("stage").value;
+
+    const areaTier = areaSqft < 600 ? "<600" : areaSqft <= 1500 ? "600-1500" : areaSqft <= 2500 ? "1500-2500" : ">2500";
+
+    const cadPlacements = parsedBlocks.length > 0
+      ? parsedBlocks.map((b, i) => ({
+          entity_ref_id: `BLK-${String(i + 1).padStart(3, "0")}`,
+          discipline: guessDiscipline(b.layer, b.blockName),
+          layer_name: b.layer || "0",
+          block_name: b.blockName,
+          insert_point: { x_mm: b.x, y_mm: b.y, z_mm: ceilMm },
+          attributes: { TAG: b.blockName }
+        }))
+      : [
+          { entity_ref_id: "DIFF-01", discipline: "HVAC", layer_name: "M-HVAC-DIFF", block_name: "DIFFUSER_600", insert_point: { x_mm: 2500, y_mm: 5500, z_mm: ceilMm }, attributes: { TAG: "SD-600x600" } },
+          { entity_ref_id: "SD-01", discipline: "FIRE_ALARM", layer_name: "F-FA-DEV", block_name: "SMOKE_DETECTOR", insert_point: { x_mm: 3000, y_mm: 3000, z_mm: ceilMm }, attributes: { TAG: "L1-A01" } },
+          { entity_ref_id: "SPK-01", discipline: "SPRINKLER", layer_name: "F-SPK-HEAD", block_name: "SPRINKLER_PENDENT", insert_point: { x_mm: 5000, y_mm: 5000, z_mm: ceilMm }, attributes: { TAG: "SPK-01" } },
+          { entity_ref_id: "LT-01", discipline: "ELECTRICAL", layer_name: "E-LITE", block_name: "LIGHT_SPOT", insert_point: { x_mm: 5100, y_mm: 5000, z_mm: ceilMm }, attributes: { TAG: "LT-01" } },
+          { entity_ref_id: "MDB-01", discipline: "ELECTRICAL", layer_name: "E-DB-PANEL", block_name: "DB_PANEL", insert_point: { x_mm: 9400, y_mm: 1000, z_mm: 1800 }, attributes: { TAG: "MDB-01" } },
+          { entity_ref_id: "KS-01", discipline: "ELECTRICAL", layer_name: "E-DB-PANEL", block_name: "KILL_SWITCH", insert_point: { x_mm: 9400, y_mm: 1800, z_mm: 1500 }, attributes: { TAG: "KS-MAIN" } }
+        ];
+
+    const model = {
+      schema_version: "1.1.0",
+      metadata: {
+        store_id: storeId,
+        brand_name: brandName,
+        mall_name: mallName || "Sample Mall",
+        city: city || "Mumbai",
+        unit_number: "GF-14",
+        total_area_sqft: areaSqft,
+        area_tier: areaTier,
+        revision,
+        stage,
+        zones: [{
+          zone_id: "Z-01", name: "Sales Floor", space_type: "SALES_FLOOR",
+          area_sqft: areaSqft, ceiling_height_mm: ceilMm, occupancy_count: occupancy
+        }]
+      },
+      electrical: {
+        boards: [{
+          db_id: "MDB-01", db_type: "MDB", incoming_supply_kva: 45,
+          total_connected_kw: 38, total_demand_kw: 30.4, phase_imbalance_percent: 4.2,
+          circuits: [
+            { circuit_id: "C-R1", db_id: "MDB-01", description: "Sales Floor Track Lights", phase: "R", connected_load_kw: 3.2, breaker_rating_a: 20, cable_size_sqmm: 2.5, voltage_drop_percent: 1.8, classification: "NORMAL_KILL_SWITCH_CONTROLLED" },
+            { circuit_id: "C-EM1", db_id: "MDB-01", description: "FACP & Emergency Exit Lights", phase: "Y", connected_load_kw: 0.8, breaker_rating_a: 10, cable_size_sqmm: 1.5, voltage_drop_percent: 0.9, classification: "PROTECTED_LIFE_SAFETY" }
+          ]
+        }],
+        kill_switch: { operation_mode: "MANUAL_ONLY", facp_auto_trip_enabled: false, protected_circuit_ids: ["C-EM1"] }
+      },
+      fire_alarm: {
+        devices: [{
+          device_id: "SD-01", loop_number: 1, loop_address: 1, device_type: "PHOTO_SMOKE",
+          manufacturer: "Honeywell", model_number: "DEMO-SD", ul_fm_listed: true,
+          current_standby_ma: 0.3, current_alarm_ma: 2.5,
+          location: { x_mm: 3000, y_mm: 3000, z_mm: ceilMm }
+        }]
+      },
+      sprinkler: {
+        heads: [{
+          head_id: "SPK-01", head_type: "PENDENT", coverage_area_sqm: 12,
+          location: { x_mm: 5000, y_mm: 5000, z_mm: ceilMm }
+        }]
+      },
+      cad_placements: cadPlacements
+    };
+
+    document.getElementById("jsonOut").value = JSON.stringify(model, null, 2);
+    renderSVG(cadPlacements);
+  }
+
+  function renderSVG(placements) {
+    const svg = document.getElementById("svg");
+    if (!placements.length) return;
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    placements.forEach(p => {
+      const x = p.insert_point.x_mm, y = p.insert_point.y_mm;
+      minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+      minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+    });
+    const pad = 1000;
+    minX -= pad; maxX += pad; minY -= pad; maxY += pad;
+    const scale = Math.min(800 / Math.max(maxX - minX, 1000), 450 / Math.max(maxY - minY, 1000));
+    const ox = (800 - (maxX - minX) * scale) / 2;
+    const oy = (450 - (maxY - minY) * scale) / 2;
+    const colors = { HVAC: "#38BDF8", ELECTRICAL: "#FACC15", FIRE_ALARM: "#F87171", SPRINKLER: "#60A5FA" };
+
+    svg.innerHTML = placements.map(p => {
+      const sx = ox + (p.insert_point.x_mm - minX) * scale;
+      const sy = 450 - (oy + (p.insert_point.y_mm - minY) * scale);
+      const c = colors[p.discipline] || "#CBD5E1";
+      return `<g><title>${p.entity_ref_id} (${p.block_name})</title>` +
+             `<circle cx="${sx}" cy="${sy}" r="6" fill="${c}" fill-opacity="0.35" stroke="${c}" stroke-width="2"/>` +
+             `<text x="${sx + 9}" y="${sy + 4}" fill="#E2E8F0" font-size="10" font-family="monospace">${p.attributes?.TAG || p.entity_ref_id}</text></g>`;
+    }).join("");
+  }
+
+  document.getElementById("cadFile").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const ext = file.name.split(".").pop().toLowerCase();
+    if (ext === "dwg") {
+      parsedBlocks = [];
+      setSt("cadStatus",
+        `Loaded "${file.name}". Binary .dwg files cannot be parsed in-browser — for automatic block & area extraction, save it in AutoCAD LT 2027 as AutoCAD 2018 DXF (.dxf). You can still enter the area below and click Generate JSON.`,
+        "err");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const res = parseDXFText(reader.result);
+      parsedBlocks = res.blocks;
+      if (res.areaSqft) document.getElementById("areaSqft").value = res.areaSqft;
+      buildStoreJSON();
+      setSt("cadStatus", `Parsed ${file.name}: found ${res.blocks.length} INSERT block(s)${res.areaSqft ? `, est. area ${res.areaSqft} sq.ft.` : ""}.`, "ok");
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById("genJsonBtn").addEventListener("click", () => {
+    buildStoreJSON();
+    setSt("cadStatus", "StoreMEPModel JSON generated and preview updated.", "ok");
+  });
+
+  document.getElementById("dlJsonBtn").addEventListener("click", () => {
+    const text = document.getElementById("jsonOut").value;
+    if (!text) return setSt("ghStatus", "Generate JSON first.", "err");
+    const blob = new Blob([text], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "store_001.json";
+    a.click();
+  });
+
+  // Push directly to GitHub via REST API (triggers rmep_pipeline.yml automatically)
+  document.getElementById("pushBtn").addEventListener("click", async () => {
+    const repo = document.getElementById("ghRepo").value.trim();
+    const path = document.getElementById("ghPath").value.trim();
+    const token = document.getElementById("ghToken").value.trim();
+    const jsonText = document.getElementById("jsonOut").value.trim();
+
+    if (!jsonText) return setSt("ghStatus", "Generate JSON first.", "err");
+    if (!token) return setSt("ghStatus", "Enter your GitHub Personal Access Token (repo scope) to push automatically.", "err");
+    try { JSON.parse(jsonText); } catch (e) { return setSt("ghStatus", "Invalid JSON: " + e.message, "err"); }
+
+    setSt("ghStatus", "Pushing to GitHub...", "ok");
+    const apiUrl = `https://api.github.com/repos/${repo}/contents/${path}`;
+    const headers = {
+      "Authorization": `Bearer ${token}`,
+      "Accept": "application/vnd.github+json",
+      "Content-Type": "application/json"
+    };
+
+    try {
+      let sha = undefined;
+      const getRes = await fetch(apiUrl, { headers });
+      if (getRes.ok) {
+        const existing = await getRes.json();
+        sha = existing.sha;
+      }
+
+      const contentB64 = btoa(unescape(encodeURIComponent(jsonText)));
+      const putRes = await fetch(apiUrl, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify({
+          message: `chore: update ${path} via R-MEP Automator Dashboard`,
+          content: contentB64,
+          sha
+        })
+      });
+
+      if (!putRes.ok) {
+        const err = await putRes.text();
+        throw new Error(`HTTP ${putRes.status}: ${err}`);
+      }
+      setSt("ghStatus",
+        `Success! Pushed ${path} to ${repo}.\nYour GitHub Actions pipeline ("R-MEP AI V1.1 Pipeline") is now triggered and will email DXF, Excel & JSON in ~25 seconds.`,
+        "ok");
+    } catch (err) {
+      setSt("ghStatus", "GitHub push failed: " + err.message, "err");
+    }
+  });
+</script>
+</body>
+</html>
